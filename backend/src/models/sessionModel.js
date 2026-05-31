@@ -1,0 +1,51 @@
+import crypto from "crypto";
+import mongoose from "mongoose";
+
+const sessionSchema = new mongoose.Schema(
+    {
+        userId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            required: true,
+            index: true
+        },
+        tokenHash: {
+            type: String,
+            required: true,
+            unique: true
+        },
+        userAgent: {
+            type: String,
+            default: ""
+        },
+        ipAddress: {
+            type: String,
+            default: ""
+        },
+        isRevoked: {
+            type: Boolean,
+            default: false
+        },
+        expiresAt: {
+            type: Date,
+            required: true
+        },
+        lastUsedAt: {
+            type: Date,
+            default: Date.now
+        }
+    },
+    {
+        timestamps: true
+    }
+);
+
+sessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+
+sessionSchema.statics.hashToken = function hashToken(token) {
+    return crypto.createHash("sha256").update(token).digest("hex");
+};
+
+const Session = mongoose.model("Session", sessionSchema);
+
+export default Session;
